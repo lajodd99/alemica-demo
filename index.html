@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alemica — Сделка (прототип процесса)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2F54EB; --primary-hover:#1d39c4; --primary-bg:#f0f5ff; --primary-border:#adc6ff;
+  --text:rgba(0,0,0,.88); --text-2:rgba(0,0,0,.65); --text-3:rgba(0,0,0,.45);
+  --border:#d9d9d9; --border-light:#f0f0f0; --layout:#f5f5f5; --white:#fff;
+  --radius:6px; --radius-lg:12px;
+  --success:#52c41a; --success-bg:#f6ffed; --success-border:#b7eb8f;
+  --warn:#faad14; --warn-bg:#fffbe6; --warn-border:#ffe58f;
+  --error:#ff4d4f; --error-bg:#fff2f0; --error-border:#ffccc7;
+  --gold:#d4a017;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--text);background:var(--layout);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{width:212px;background:#fff;border-right:1px solid var(--border-light);display:flex;flex-direction:column;flex-shrink:0;padding:16px 12px}
+.logo{display:flex;align-items:center;gap:9px;padding:6px 8px 18px}
+.logo-mark{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,#2F54EB 60%,#ff4d4f 60%);transform:rotate(0deg);position:relative;flex-shrink:0}
+.logo-mark:after{content:"";position:absolute;inset:6px;background:#fff;border-radius:2px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.logo-text{font-weight:700;font-size:20px;letter-spacing:-.02em;color:#16181d}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:var(--text);font-weight:500;font-size:14px;margin-bottom:2px;user-select:none;cursor:pointer}
+.nav-item:hover{background:#f5f5f5}
+.nav-item.active{background:#000;color:#fff}
+.nav-item .ic{width:16px;height:16px;opacity:.75;flex-shrink:0}
+.nav-item.active .ic{opacity:1;filter:invert(1)}
+.nav-chev{margin-left:auto;font-size:11px;opacity:.4}
+.promo{margin:18px 4px;background:linear-gradient(160deg,#5174f2 0%,#2f54eb 78%);border-radius:12px;padding:15px 14px;color:#fff;text-align:center}
+.promo h4{font-size:14px;font-weight:600;line-height:1.25}
+.promo .min{display:inline-block;background:rgba(255,255,255,.22);border-radius:6px;padding:3px 12px;font-size:12px;margin:8px 0;font-weight:600}
+.promo .banks{display:flex;justify-content:center;gap:6px;margin:6px 0 12px}
+.bchip{width:27px;height:27px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.bchip i{width:14px;height:14px;border-radius:4px;display:block}
+.promo button{width:100%;background:#fff;color:var(--primary);border:none;border-radius:8px;padding:9px;font-weight:600;font-size:13.5px}
+.promo button:hover{background:#f6f8ff}
+.nav-bottom{margin-top:auto}
+
+/* ---------- TOPBAR ---------- */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:60px;background:#fff;border-bottom:1px solid var(--border-light);display:flex;align-items:center;padding:0 20px;gap:16px;flex-shrink:0}
+.crumb{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.crumb .back{color:var(--text-3);font-weight:400;cursor:pointer}
+.crumb .back:hover{color:var(--primary)}
+.topbar .spacer{flex:1}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:var(--radius);padding:7px 15px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{color:var(--primary);border-color:var(--primary)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:#fff}
+.btn-primary:disabled{background:#f5f5f5;border-color:var(--border);color:var(--text-3);cursor:not-allowed}
+.btn-lg{padding:9px 22px;font-size:14px}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-ghost:hover{background:#f5f5f5;border-color:transparent;color:var(--text)}
+.cur{display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;font-size:13px;font-weight:500}
+.flag{width:18px;height:13px;border-radius:2px;background:linear-gradient(#fff 50%,#d52b1e 50%);border:1px solid #eee}
+
+/* ---------- CONTENT ---------- */
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+
+/* deal header */
+.deal-head{grid-column:1 / -1;background:#fff;border-radius:var(--radius-lg);padding:18px 22px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid var(--border-light)}
+.deal-id{font-size:12px;color:var(--text-3);font-weight:500}
+.deal-title{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.deal-head .spacer{flex:1}
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12.5px;font-weight:600}
+.status .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-blue{background:var(--primary-bg);color:var(--primary)}
+.s-green{background:var(--success-bg);color:#389e0d}
+.s-gold{background:#fff7e6;color:var(--gold)}
+.s-gray{background:#f5f5f5;color:var(--text-3)}
+
+/* stepper */
+.stepper{grid-column:1 / -1;background:#fff;border-radius:var(--radius-lg);padding:16px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid var(--border-light);overflow-x:auto}
+.steps{display:flex;min-width:max-content;gap:0}
+.step{display:flex;flex-direction:column;align-items:center;position:relative;padding:0 6px;min-width:88px;cursor:pointer}
+.step .num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#fff;border:2px solid var(--border);color:var(--text-3);z-index:2;transition:.2s}
+.step .lbl{font-size:11px;margin-top:7px;text-align:center;color:var(--text-3);line-height:1.25;font-weight:500;max-width:96px}
+.step:not(:last-child):after{content:"";position:absolute;top:15px;left:60%;width:80%;height:2px;background:var(--border);z-index:1}
+.step.done .num{background:var(--primary);border-color:var(--primary);color:#fff}
+.step.done:not(:last-child):after{background:var(--primary)}
+.step.done .lbl{color:var(--text-2)}
+.step.current .num{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 4px var(--primary-bg)}
+.step.current .lbl{color:var(--primary);font-weight:600}
+
+/* panel */
+.panel{background:#fff;border-radius:var(--radius-lg);box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid var(--border-light);overflow:hidden}
+.panel-head{padding:18px 22px 0}
+.panel-stage{font-size:12px;color:var(--primary);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.panel-title{font-size:17px;font-weight:700;margin-top:3px}
+.panel-desc{color:var(--text-3);font-size:13px;margin-top:4px}
+.panel-body{padding:18px 22px 22px}
+.panel-foot{padding:14px 22px;border-top:1px solid var(--border-light);display:flex;align-items:center;gap:10px;background:#fafafa}
+.panel-foot .spacer{flex:1}
+.foot-hint{font-size:12.5px;color:var(--text-3)}
+
+/* form controls */
+.field{margin-bottom:15px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--text-2)}
+.field .req{color:var(--error)}
+.inp,.sel,textarea.inp{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:8px 11px;font-size:14px;font-family:inherit;color:var(--text);background:#fff;transition:.15s}
+.inp:focus,.sel:focus,textarea.inp:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(47,84,235,.1)}
+.inp::placeholder{color:#bfbfbf}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.hint{font-size:12px;color:var(--text-3);margin-top:5px}
+
+/* segmented / choice cards */
+.choices{display:grid;gap:10px}
+.choices.cols2{grid-template-columns:1fr 1fr}
+.choice{border:1.5px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:.15s;position:relative}
+.choice:hover{border-color:var(--primary-border)}
+.choice.sel{border-color:var(--primary);background:var(--primary-bg)}
+.choice .ct{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.choice .cd{font-size:12.5px;color:var(--text-3);margin-top:5px}
+.choice .check{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center}
+.choice.sel .check{background:var(--primary);border-color:var(--primary)}
+.choice.sel .check:after{content:"✓";color:#fff;font-size:11px;font-weight:700}
+
+/* tags / chips */
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:5px;font-size:12px;font-weight:500;margin-right:6px}
+.tag-blue{background:var(--primary);color:#fff}
+.tag-light{background:#f5f5f5;color:var(--text-2)}
+.tag-green{background:var(--success-bg);color:#389e0d;border:1px solid var(--success-border)}
+.tag-gold{background:#fff7e6;color:var(--gold);border:1px solid var(--warn-border)}
+
+/* report rows */
+.rep{border:1px solid var(--border-light);border-radius:10px;overflow:hidden}
+.rep-row{display:flex;align-items:center;padding:11px 15px;border-bottom:1px solid var(--border-light);font-size:13.5px}
+.rep-row:last-child{border-bottom:none}
+.rep-row .k{color:var(--text-2);width:48%}
+.rep-row .v{font-weight:600;display:flex;align-items:center;gap:7px}
+.ok{color:#389e0d}.bad{color:var(--error)}
+
+/* calc box */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.calc .cell{border:1px solid var(--border-light);border-radius:10px;padding:14px;text-align:center}
+.calc .cell.hl{border-color:var(--primary);background:var(--primary-bg)}
+.calc .cell .lbl{font-size:12px;color:var(--text-3)}
+.calc .cell .big{font-size:22px;font-weight:700;margin-top:4px}
+.calc .cell.hl .big{color:var(--primary)}
+.save-note{display:inline-block;margin-top:12px;background:var(--success-bg);border:1px solid var(--success-border);color:#389e0d;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:500}
+
+/* checklist */
+.chk{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border-light)}
+.chk:last-child{border:none}
+.chk .box{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:.15s}
+.chk .box.on{background:var(--primary);border-color:var(--primary)}
+.chk .box.on:after{content:"✓";color:#fff;font-size:12px;font-weight:700}
+.chk .nm{font-size:14px}
+.chk.done .nm{color:var(--text-3);text-decoration:line-through}
+.chk .who{margin-left:auto;font-size:11.5px;color:var(--text-3)}
+
+/* gateway */
+.gw{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;padding:14px 16px;margin-top:6px}
+.gw .q{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.gw .opts{display:flex;gap:10px;flex-wrap:wrap}
+.gw .opt{border:1.5px solid var(--border);background:#fff;border-radius:8px;padding:9px 16px;font-size:13.5px;font-weight:600}
+.gw .opt:hover{border-color:var(--primary);color:var(--primary)}
+.diamond{width:18px;height:18px;background:var(--warn);transform:rotate(45deg);display:inline-block;border-radius:3px}
+
+/* right rail */
+.rail{display:flex;flex-direction:column;gap:16px;position:sticky;top:0}
+.card{background:#fff;border-radius:var(--radius-lg);box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid var(--border-light);overflow:hidden}
+.card-h{padding:13px 16px;border-bottom:1px solid var(--border-light);font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+.card-b{padding:14px 16px}
+.party{display:flex;align-items:center;gap:11px;padding:9px 0}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-bg);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
+.party .pn{font-weight:600;font-size:13.5px}
+.party .pr{font-size:12px;color:var(--text-3)}
+.summ{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px dashed var(--border-light)}
+.summ:last-child{border:none}
+.summ .sk{color:var(--text-3)}
+.summ .sv{font-weight:600}
+.money{font-size:20px;font-weight:700;color:var(--primary)}
+.split{font-size:12px;color:var(--text-3);margin-top:6px;line-height:1.7}
+.obj-mini{display:flex;gap:11px}
+.obj-mini .ph{width:62px;height:48px;border-radius:8px;background:linear-gradient(135deg,#dbe4ff,#adc6ff);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.obj-mini .ot{font-weight:600;font-size:13.5px}
+.obj-mini .oa{font-size:12px;color:var(--text-3);margin-top:2px}
+
+.timeline{font-size:12.5px}
+.tl{display:flex;gap:9px;padding:5px 0}
+.tl .td{width:8px;height:8px;border-radius:50%;background:var(--border);margin-top:5px;flex-shrink:0}
+.tl.on .td{background:var(--primary)}
+.tl .tt{color:var(--text-2)}
+.tl.on .tt{color:var(--text);font-weight:500}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#000;color:#fff;padding:11px 20px;border-radius:8px;font-size:13.5px;font-weight:500;opacity:0;transition:.25s;z-index:99;display:flex;align-items:center;gap:9px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.done-screen{text-align:center;padding:40px 20px}
+.done-screen .big-ic{width:64px;height:64px;border-radius:50%;background:var(--success-bg);color:#389e0d;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px}
+.fin-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px}
+.fin-grid .fc{border:1px solid var(--border-light);border-radius:10px;padding:14px;text-align:center}
+.fin-grid .fc .l{font-size:12px;color:var(--text-3)}
+.fin-grid .fc .v{font-size:17px;font-weight:700;margin-top:4px}
+/* listing preview */
+.lst-wrap{display:grid;grid-template-columns:288px 1fr;gap:22px;align-items:start}
+.lst-card{border:1px solid var(--border-light);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);background:#fff}
+.lst-img{height:168px;background:linear-gradient(135deg,#c9d6ff,#9db4ff);position:relative;display:flex;align-items:center;justify-content:center;font-size:42px}
+.lst-badges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.lst-badge{background:var(--primary);color:#fff;font-size:11px;font-weight:600;padding:3px 9px;border-radius:5px}
+.lst-badge.dark{background:#1f1f1f}
+.lst-badge.disc{background:#fff;color:var(--primary);display:inline-flex;align-items:center;gap:4px}
+.lst-fav{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer}
+.lst-b{padding:13px 15px}
+.lst-price{font-size:18px;font-weight:700}
+.lst-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px}
+.lst-owner{display:flex;align-items:center;gap:8px;margin-top:10px}
+.lst-logo{width:26px;height:26px;border-radius:7px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;flex-shrink:0}
+.lst-addr{font-size:12.5px;color:var(--text-3);margin-top:9px}
+.lst-thumbs{display:flex;gap:6px;padding:0 15px 13px}
+.lst-thumbs span{flex:1;height:34px;border-radius:6px;background:linear-gradient(135deg,#dde6ff,#b9caff)}
+.lst-actions{display:flex;gap:9px;margin-top:14px}
+@media(max-width:1000px){.lst-wrap{grid-template-columns:1fr}.wrap{grid-template-columns:1fr}.rail{position:static}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <path d="M0 0V8.31355H4.15793V12.4715H8.31356V16.6271H16.6271V0H0Z" fill="#3852EA"/>
+        <path d="M4.1582 16.6244V12.4688H0.00257254V16.6244H4.1582Z" fill="#3852EA"/>
+      </svg>
+      <span class="logo-text">Alemica</span>
+    </div>
+    <div class="nav-item"><span class="ic">🔍</span> База объектов</div>
+    <div class="nav-item active"><span class="ic">📋</span> Сделки</div>
+    <div class="nav-item"><span class="ic">☆</span> Белый список</div>
+    <div class="nav-item"><span class="ic">👥</span> Агентство</div>
+    <div class="promo">
+      <h4>Одобрение ипотеки</h4>
+      <span class="min">за 5 минут</span>
+      <div class="banks">
+        <span class="bchip"><i style="background:#1aa05a"></i></span>
+        <span class="bchip"><i style="background:#13b0a5"></i></span>
+        <span class="bchip"><i style="background:#0f8f43"></i></span>
+        <span class="bchip"><i style="background:#b3122c"></i></span>
+      </div>
+      <button>Подать заявку</button>
+    </div>
+    <div class="nav-bottom">
+      <div class="nav-item"><span class="ic">📞</span> Связаться</div>
+      <div class="nav-item"><span class="ic">📢</span> Акции</div>
+      <div class="nav-item"><span class="ic">ℹ️</span> Инфо <span class="nav-chev">▸</span></div>
+      <div class="nav-item"><span class="ic">⚙️</span> Настройки <span class="nav-chev">▸</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><span class="back" onclick="resetDeal()">Сделки</span> <span style="color:var(--text-3)">/</span> Новая сделка</div>
+      <div class="spacer"></div>
+      <button class="btn">⚲ Проверить клиента</button>
+      <div class="cur">
+        <svg width="20" height="14" viewBox="0 0 20 14" style="border-radius:2px;display:block;flex-shrink:0">
+          <rect width="20" height="14" fill="#00AFCA"/>
+          <circle cx="10" cy="6" r="2.6" fill="#FEC50C"/>
+          <g stroke="#FEC50C" stroke-width="0.5">
+            <line x1="10" y1="2.2" x2="10" y2="3.1"/><line x1="10" y1="8.9" x2="10" y2="9.8"/>
+            <line x1="6.2" y1="6" x2="7.1" y2="6"/><line x1="12.9" y1="6" x2="13.8" y2="6"/>
+            <line x1="7.4" y1="3.4" x2="8" y2="4"/><line x1="12" y1="8" x2="12.6" y2="8.6"/>
+            <line x1="12.6" y1="3.4" x2="12" y2="4"/><line x1="8" y1="8" x2="7.4" y2="8.6"/>
+          </g>
+          <path d="M6.5 11 Q10 9.2 13.5 11" stroke="#FEC50C" stroke-width="0.7" fill="none"/>
+        </svg>
+        / USD
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="wrap">
+        <!-- deal header -->
+        <div class="deal-head">
+          <div>
+            <div class="deal-id" id="dealId">DEAL-2026-0418</div>
+            <div class="deal-title" id="dealTitle">Вторичная недвижимость · продажа</div>
+          </div>
+          <div class="spacer"></div>
+          <span class="status s-gray" id="dealStatus"><span class="dot"></span> Черновик</span>
+        </div>
+
+        <!-- stepper -->
+        <div class="stepper"><div class="steps" id="steps"></div></div>
+
+        <!-- main panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-stage" id="pStage"></div>
+            <div class="panel-title" id="pTitle"></div>
+            <div class="panel-desc" id="pDesc"></div>
+          </div>
+          <div class="panel-body" id="pBody"></div>
+          <div class="panel-foot">
+            <button class="btn btn-ghost" id="btnBack" onclick="prevStage()">← Назад</button>
+            <span class="foot-hint" id="footHint"></span>
+            <div class="spacer"></div>
+            <button class="btn btn-primary btn-lg" id="btnNext" onclick="nextStage()">Далее</button>
+          </div>
+        </div>
+
+        <!-- right rail -->
+        <div class="rail">
+          <div class="card">
+            <div class="card-h">🏠 Объект</div>
+            <div class="card-b">
+              <div class="obj-mini">
+                <div class="ph">🏢</div>
+                <div><div class="ot">2-комн, 58 м²</div><div class="oa">г. Астана, ул. Кунаева 12, кв. 45</div></div>
+              </div>
+              <div style="margin-top:12px">
+                <span class="tag tag-light">Вторичка</span>
+                <span class="tag tag-gold" id="schemeTag" style="display:none">Льготная ипотека</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h">👤 Участники</div>
+            <div class="card-b" style="padding-top:6px;padding-bottom:6px">
+              <div class="party"><div class="avatar">АР</div><div><div class="pn">Айгерим Р.</div><div class="pr">Агент · вы</div></div></div>
+              <div class="party"><div class="avatar" style="background:#fff7e6;color:var(--gold)">СБ</div><div><div class="pn">Серик Б.</div><div class="pr">Продавец</div></div></div>
+              <div class="party" id="buyerRow"><div class="avatar" style="background:var(--success-bg);color:#389e0d">МК</div><div><div class="pn">Мадина К.</div><div class="pr">Покупатель</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h">💰 Финансы</div>
+            <div class="card-b">
+              <div class="money" id="priceVal">28 500 000 ₸</div>
+              <div class="summ" style="margin-top:8px"><span class="sk">Схема</span><span class="sv" id="schemeVal">—</span></div>
+              <div class="summ"><span class="sk">Ставка</span><span class="sv" id="rateVal">—</span></div>
+              <div class="summ"><span class="sk">Банк</span><span class="sv" id="bankVal">—</span></div>
+              <div class="split" id="splitBox" style="display:none"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h">🕓 Хронология</div>
+            <div class="card-b" id="timeline"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ PROCESS MODEL (from Alemica BPMN v6) ============ */
+const STAGES = [
+  {n:"1",short:"Объект и\nпродавец",stage:"Этап 1 · Объект и продавец",title:"Объект, проверка и согласие продавца",
+   desc:"Создание карточки, автопроверка обременений (eGov) и согласие продавца с эксклюзивом — в одном шаге.",
+   hint:"Платформа проверит объект и оформит согласие продавца",cta:"Сохранить и опубликовать объявление",render:sObject},
+  {n:"2",short:"Объявление",stage:"Этап 2 · Публикация",title:"Размещённое объявление",
+   desc:"Как объект выглядит в витрине Alemica после публикации — карточка в каталоге и страница объявления.",
+   hint:"Так объявление видят покупатели в витрине",cta:"Перейти к финансированию",render:sListing},
+  {n:"3",short:"Схема\nфинанс.",stage:"Этап 3 · Финансирование",title:"Схема финансирования",
+   desc:"Рыночная ипотека или льготная ипотека (с комиссией банка). Калькулятор платежей.",
+   hint:"Выберите схему финансирования",cta:"Подтвердить схему",render:sScheme},
+  {n:"4",short:"Решение\nбанка",stage:"Этап 4 · Решение банка",title:"Решение банка по ипотеке",
+   desc:"Условия получены от банка: одобренная сумма, ставка, платёж и срок.",
+   hint:"Решение пришло от банка — можно продолжать оформление",cta:"Продолжить оформление",render:sBank},
+  {n:"5",short:"Нотариус и\nрегистрация",stage:"Этап 5 · Нотариус и регистрация",title:"Нотариус, залог и выплата",
+   desc:"ДКП у нотариуса, регистрация залога, эскроу и раскрытие аккредитива (1% / 4% / 95%).",
+   hint:"ДКП офлайн, далее регистрация и раскрытие аккредитива",cta:"Подтвердить регистрацию и выплату",render:sNotary},
+  {n:"6",short:"Закрытие",stage:"Этап 6 · Завершение",title:"Закрытие сделки",
+   desc:"Передача ключей, акт, авто-расчёт комиссии агента и NPS-опрос.",
+   hint:"Финальный шаг",cta:"Закрыть сделку",render:sClose},
+];
+
+const D = { scheme:null, rate:null, bank:"Банк ЦентрКредит", price:"28 500 000 ₸" };
+
+let cur = 0;
+const completed = new Set();
+
+/* ============ RENDER ENGINE ============ */
+function renderSteps(){
+  const el = document.getElementById('steps'); el.innerHTML='';
+  STAGES.forEach((st,i)=>{
+    const d = document.createElement('div');
+    d.className='step'+(completed.has(i)?' done':'')+(i===cur?' current':'');
+    d.onclick=()=>{ if(completed.has(i)||i<=Math.max(...[...completed,0])+1){ cur=i; renderAll(); } };
+    d.innerHTML=`<div class="num">${completed.has(i)?'✓':st.n}</div><div class="lbl">${st.short.replace(/\n/g,'<br>')}</div>`;
+    el.appendChild(d);
+  });
+}
+function renderTimeline(){
+  const el=document.getElementById('timeline');
+  el.innerHTML=STAGES.map((st,i)=>`<div class="tl ${i<=cur?'on':''}"><div class="td"></div><div class="tt">${st.stage.split('·')[1]||st.short.replace(/\n/g,' ')}</div></div>`).join('');
+}
+function renderAll(){
+  const st=STAGES[cur];
+  document.getElementById('pStage').textContent=st.stage;
+  document.getElementById('pTitle').textContent=st.title;
+  document.getElementById('pDesc').textContent=st.desc;
+  document.getElementById('footHint').textContent=st.hint;
+  document.getElementById('pBody').innerHTML=st.render();
+  document.getElementById('btnBack').style.visibility=cur===0?'hidden':'visible';
+  const next=document.getElementById('btnNext');
+  next.textContent = cur===STAGES.length-1?'Завершить ✓':st.cta;
+  next.disabled=false;
+  // gate scheme stage until a choice is made
+  if(cur===2 && !D.scheme) next.disabled=true;
+  renderSteps(); renderTimeline(); afterRender();
+}
+function afterRender(){
+  // sync right rail
+  document.getElementById('dealStatus').className='status '+(cur>=5?'s-green':cur>=3?'s-blue':'s-gray');
+  document.getElementById('dealStatus').innerHTML='<span class="dot"></span> '+(cur>=5?'Завершается':cur>=4?'Оформление':cur>=3?'Финансирование':cur>=2?'Опубликовано':cur>=1?'Опубликовано':'Черновик');
+  document.getElementById('schemeVal').textContent=D.scheme||'—';
+  document.getElementById('rateVal').textContent=D.rate||'—';
+  document.getElementById('bankVal').textContent=D.bank||'—';
+  document.getElementById('schemeTag').style.display=(D.scheme&&D.scheme.includes('Льгот'))?'inline-flex':'none';
+}
+function toast(msg){const t=document.getElementById('toast');t.innerHTML='✓ '+msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+function nextStage(){
+  const st=STAGES[cur];
+  completed.add(cur);
+  if(cur<STAGES.length-1){ toast(st.cta); cur++; renderAll(); document.querySelector('.content').scrollTo({top:0,behavior:'smooth'});}
+  else { toast('Сделка закрыта · комиссия выплачена'); renderAll(); }
+}
+function prevStage(){ if(cur>0){cur--;renderAll();} }
+function resetDeal(){ cur=0; completed.clear(); D.scheme=D.rate=null; renderAll(); }
+
+/* ============ STAGE SCREENS ============ */
+
+/* Этап 1 — Объект + проверка + согласие продавца (объединено) */
+function sObject(){return `
+  <div class="row">
+    <div class="field"><label>Источник объекта</label>
+      <select class="sel"><option>Ссылка с Крыша / OLX (автозаполнение)</option><option>Загрузить вручную</option></select></div>
+    <div class="field"><label>Тип объекта</label><select class="sel"><option>2-комнатная квартира, 58 м²</option><option>1-комнатная</option><option>3-комнатная</option></select></div>
+  </div>
+  <div class="field"><label>Адрес</label><input class="inp" value="г. Астана, ул. Кунаева 12, кв. 45"></div>
+  <div class="row"><div class="field"><label>Цена, ₸</label><input class="inp" value="28 500 000"></div>
+    <div class="field"><label>Продавец</label><input class="inp" value="Серик Б. · +7 701 •••"></div></div>
+
+  <div class="panel-stage" style="margin:18px 0 8px">Автопроверка объекта (eGov)</div>
+  <div class="rep">
+    <div class="rep-row"><span class="k">Обременения / залоги / арест</span><span class="v ok">✓ Чисто</span></div>
+    <div class="rep-row"><span class="k">История владения</span><span class="v">2 собственника с 2014 г.</span></div>
+    <div class="rep-row"><span class="k">Согласие продавца + эксклюзив (ЭЦП)</span><span class="v ok">✓ Подписано</span></div>
+  </div>
+  <div class="save-note" style="margin-top:14px">🤖 OCR выполнен · дублей нет · адрес подтверждён в ГБД · продавец подтвердил эксклюзив</div>`;}
+
+/* Этап 2 — Размещённое объявление (превью витрины) */
+function sListing(){return `
+  <div class="save-note" style="display:block;margin:0 0 18px">✅ Объявление опубликовано в витрине Alemica · ID OBJ-58420 · модерация пройдена</div>
+  <div class="lst-wrap">
+    <div>
+      <div class="panel-stage" style="margin-bottom:8px">Карточка в каталоге</div>
+      <div class="lst-card">
+        <div class="lst-img">🏢
+          <div class="lst-badges"><span class="lst-badge">Вторичка</span><span class="lst-badge disc">● Проверено</span></div>
+          <div class="lst-fav">♡</div>
+        </div>
+        <div class="lst-b">
+          <div class="lst-price">28 500 000 ₸</div>
+          <div class="lst-meta"><div style="font-weight:600;font-size:14px">2-комн · 58 м²</div><div style="font-size:12px;color:var(--text-3)">7/12 эт.</div></div>
+          <div class="lst-owner"><div class="lst-logo">AL</div><div style="font-size:12px;color:var(--text-2)">Айгерим Р. · агент Alemica</div></div>
+          <div class="lst-addr">📍 г. Астана, ул. Кунаева 12</div>
+        </div>
+        <div class="lst-thumbs"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="hint" style="margin-top:10px">Так объект отображается в списке «База объектов».</div>
+    </div>
+
+    <div>
+      <div class="panel-stage" style="margin-bottom:8px">Страница объявления</div>
+      <div style="font-size:17px;font-weight:700">2-комнатная квартира, 58 м²</div>
+      <div style="font-size:13px;color:var(--text-3);margin:3px 0 2px">📍 г. Астана, ул. Кунаева 12, кв. 45</div>
+      <div class="lst-price" style="color:var(--primary);margin:6px 0 14px">28 500 000 ₸ <span style="font-size:12px;color:var(--text-3);font-weight:500">· 491 000 ₸/м²</span></div>
+
+      <div class="rep" style="margin-bottom:14px">
+        <div class="rep-row"><span class="k">Комнат / площадь</span><span class="v">2 · 58 м²</span></div>
+        <div class="rep-row"><span class="k">Этаж</span><span class="v">7 из 12</span></div>
+        <div class="rep-row"><span class="k">Год постройки · состояние</span><span class="v">2014 · хороший ремонт</span></div>
+        <div class="rep-row"><span class="k">Юр. проверка</span><span class="v ok">✓ Чисто (eGov)</span></div>
+        <div class="rep-row"><span class="k">Ипотека</span><span class="v ok">✓ Доступна, от 16%</span></div>
+      </div>
+
+      <div class="field" style="margin-bottom:8px"><label>Описание</label>
+        <div style="font-size:13.5px;color:var(--text-2);line-height:1.55">Светлая 2-комнатная квартира в Сарыарке. Раздельный санузел, кухня 12 м², панорамные окна. Развитая инфраструктура, рядом школа и ТРЦ. Документы готовы, продавец подтвердил эксклюзив.</div>
+      </div>
+
+      <div class="lst-actions">
+        <button class="btn">🤍 В избранное</button>
+        <button class="btn">📅 Записаться на показ</button>
+        <button class="btn btn-primary">Оставить заявку</button>
+      </div>
+      <div class="hint" style="margin-top:10px">Кнопки показаны как их видит покупатель на странице объявления.</div>
+    </div>
+  </div>`;}
+
+/* Этап 3 — Схема финансирования */
+function sScheme(){return `
+  <div class="field"><label>Выберите схему финансирования <span class="req">*</span></label>
+    <div class="choices cols2">
+      <div class="choice" onclick="pickScheme(this,'market')"><div class="ct">🏦 Рыночная ипотека</div><div class="cd">Стандартная ставка банка ~22%</div><div class="check"></div></div>
+      <div class="choice" onclick="pickScheme(this,'lgot')"><div class="ct">⭐ Льготная ипотека</div><div class="cd">Ставка ~16%</div><div class="check"></div></div>
+    </div>
+  </div>
+  <div id="calcBox"></div>`;}
+function pickScheme(el,type){
+  document.querySelectorAll('#pBody .choice').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  if(type==='lgot'){D.scheme='Льготная ипотека';D.rate='16%';}else{D.scheme='Рыночная';D.rate='22%';}
+  document.getElementById('calcBox').innerHTML=`
+    <div class="panel-desc" style="margin:4px 0 8px">Калькулятор ежемесячного платежа (кредит 22.8 млн ₸, 20 лет):</div>
+    <div class="calc">
+      <div class="cell ${type==='market'?'hl':''}"><div class="lbl">Рыночная · 22%</div><div class="big">≈ 419 000 ₸/мес</div></div>
+      <div class="cell ${type==='lgot'?'hl':''}"><div class="lbl">Льготная · 16%</div><div class="big">≈ 317 000 ₸/мес</div></div>
+    </div>
+    <div class="save-note">Экономия покупателя ≈ 102 000 ₸/мес. При льготной схеме банк удерживает комиссию.</div>`;
+  document.getElementById('btnNext').disabled=false;
+  afterRender();
+}
+
+/* Этап 3 — Решение банка приходит готовым, действие только «продолжить» */
+function sBank(){
+  const lgot = D.scheme==='Льготная ипотека';
+  return `
+  <div class="save-note" style="display:block;margin:0 0 16px">✅ Получено решение от банка «${D.bank}» · заявка №ИП-2026-7741</div>
+  <div class="panel-stage" style="margin:0 0 10px">Условия одобрения</div>
+  <div class="calc" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="cell hl"><div class="lbl">Решение</div><div class="big" style="font-size:18px">Одобрено</div></div>
+    <div class="cell"><div class="lbl">Ставка</div><div class="big">${lgot?'16%':'22%'}</div></div>
+    <div class="cell"><div class="lbl">Платёж / мес</div><div class="big" style="font-size:18px">${lgot?'317 000':'419 000'} ₸</div></div>
+  </div>
+  <div class="rep" style="margin-top:14px">
+    <div class="rep-row"><span class="k">Одобренная сумма кредита</span><span class="v">22 800 000 ₸</span></div>
+    <div class="rep-row"><span class="k">Первоначальный взнос</span><span class="v">5 700 000 ₸ (20%)</span></div>
+    <div class="rep-row"><span class="k">Срок</span><span class="v">240 мес (20 лет)</span></div>
+    <div class="rep-row"><span class="k">Схема</span><span class="v">${D.scheme}${lgot?' · комиссия банка учтена':''}</span></div>
+    <div class="rep-row"><span class="k">Оценка объекта · LTV</span><span class="v ok">✓ 78% — в норме</span></div>
+    <div class="rep-row"><span class="k">Условие</span><span class="v">Страхование объекта и жизни</span></div>
+  </div>
+  <div class="hint" style="margin-top:12px">Решение и условия сформированы банком. Менять их нельзя — можно только продолжить оформление сделки.</div>`;}
+
+/* Этап 4 — Нотариус + регистрация + выплата (объединено) */
+function sNotary(){return `
+  <div class="field"><label>Нотариус (маркетплейс)</label>
+    <div class="choice sel"><div class="ct">⚖️ Нотариус Жумабекова А.К. · ⭐ 4.9</div><div class="cd">Астана, Сарыарка · слот 18.07, 11:00 · тариф 0.5% (142 500 ₸)</div><div class="check"></div></div>
+  </div>
+  <div class="rep" style="margin-bottom:16px">
+    <div class="rep-row"><span class="k">ДКП + договор залога</span><span class="v ok">✓ Подписаны (офлайн, ЭЦП нотариуса)</span></div>
+    <div class="rep-row"><span class="k">Регистрация залога в ЦОН</span><span class="v ok">✓ Госпошлина 1 МРП оплачена</span></div>
+    <div class="rep-row"><span class="k">Аккредитив / эскроу</span><span class="v ok">✓ Депонировано (кредит + ПВ)</span></div>
+    <div class="rep-row"><span class="k">Регистрация права · закладная</span><span class="v ok">✓ Зарегистрировано</span></div>
+  </div>
+  <div class="panel-desc" style="margin-bottom:8px">Раскрытие аккредитива — распределение средств:</div>
+  <div class="fin-grid">
+    <div class="fc"><div class="l">Платформе (1%)</div><div class="v" style="color:var(--primary)">285 000 ₸</div></div>
+    <div class="fc"><div class="l">Банку (4%)</div><div class="v">1 140 000 ₸</div></div>
+    <div class="fc"><div class="l">Продавцу (95%)</div><div class="v" style="color:#389e0d">27 075 000 ₸</div></div>
+  </div>`;}
+
+/* Этап 5 — Закрытие */
+function sClose(){
+  return `<div class="done-screen">
+    <div class="big-ic">🎉</div>
+    <div style="font-size:18px;font-weight:700">Сделка готова к закрытию</div>
+    <div class="panel-desc" style="margin-top:6px">Ключи переданы, акт подписан. Осталось закрыть сделку и выплатить комиссию.</div>
+    <div class="fin-grid" style="max-width:520px;margin:20px auto 0">
+      <div class="fc"><div class="l">Комиссия агента</div><div class="v" style="color:var(--primary)">855 000 ₸</div></div>
+      <div class="fc"><div class="l">Документы</div><div class="v">📦 Архив</div></div>
+      <div class="fc"><div class="l">NPS-опрос</div><div class="v">→ всем</div></div>
+    </div>
+    <div class="rep" style="max-width:520px;margin:18px auto 0;text-align:left">
+      <div class="rep-row"><span class="k">Передача ключей</span><span class="v ok">✓ Зафиксирована</span></div>
+      <div class="rep-row"><span class="k">Акт выполненных работ</span><span class="v ok">✓ Сформирован</span></div>
+      <div class="rep-row"><span class="k">Продавец получил 95%</span><span class="v ok">✓ 27 075 000 ₸</span></div>
+      <div class="rep-row"><span class="k">Право собственности</span><span class="v ok">✓ Зарегистрировано</span></div>
+    </div>
+  </div>`;}
+
+/* generic single-select for choice rows */
+function selOne(el){const par=el.parentElement;par.querySelectorAll('.choice').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+
+renderAll();
+</script>
+</body>
+</html>
